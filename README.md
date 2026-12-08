@@ -1,4 +1,4 @@
-# São Guanabara — V0.6 | Economia e estabelecimentos
+# Guanabara — Mundo do Crime | V0.7
 Protótipo independente de cidade 3D inspirado no Rio de Janeiro, Three.js r180. Mapa fictício de 1.248 × 1.248 m (1,557504 km² incluindo o oceano), 169 setores de 96 m, até 25 ativos. A V0.3 substitui o terreno plano e a malha urbana repetitiva da V0.2. Agora possui exploração a pé e direção de um veículo procedural, ainda não é um jogo completo.
 
 ## Executar
@@ -46,3 +46,10 @@ Extraia o ZIP, entre na pasta `sao-guanabara-v06`, execute `py -m http.server 80
 
 ## Próxima versão proposta
 V0.7: polícia, sistema de procurado, perseguições e consequências. KTX2 real, HLOD, Meshopt/Draco e occlusion culling seguem pendentes.
+
+
+## V0.7 — Polícia e perseguições (arcade)
+- Patrulha local, viaturas e policiais procedurais, 0–5 estrelas persistidas no save anterior. Excesso de velocidade sustentado, sinal vermelho e impactos perigosos com o trânsito geram ocorrências com intervalo por tipo.
+- Busca pela última posição avistada, reforços limitados a 3/5/7 agentes por perfil gráfico, redução gradual de estrelas sem avistamento, detenção quando parado próximo de um agente, multa limitada ao saldo e retorno à Delegacia Central. O carro permanece no local; o trabalho atual é preservado. Comércio indisponível durante a perseguição.
+- IA em passos fixos de 100 ms, reaproveitamento do grafo viário, colisões simplificadas e teste de terreno, reaproveitamento de modelos policiais, sem sombras individuais; marcadores de polícia e delegacia no minimapa. As viaturas podem bloquear em ruas estreitas, não têm física realista nem sirene sonora. Não há helicóptero ou combate nesta versão.
+- Testes: `node --test tests/*.test.mjs`. Novos casos de regras policiais em `tests/police.test.mjs`. O WebGL e a performance na GTX 1050 precisam de teste no navegador. Histórico acima conserva limitações das versões antigas.

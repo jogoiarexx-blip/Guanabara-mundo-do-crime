@@ -60,7 +60,7 @@ export function createPolice(state,graph,env){
   if(!a.target){a.speed=0;return;}
   const target=nextWaypoint(a,a.target);if(!target){a.speed=0;return;}
   const d=dist(a,target),cap=a.kind==='car'?(state.wanted?Math.min(32,17+state.wanted*3):9):(state.wanted?5.5:1.6);
-  const stop=state.wanted?(a.kind==='car'?3.8:1.1):0;
+  const stop=state.wanted&&target===a.target?(a.kind==='car'?3.8:1.1):0;
   const step=Math.min(cap*dt,Math.max(0,d-stop));
   if(step<.01){a.speed=0;return;}
   const yaw=Math.atan2(target.x-a.x,-(target.z-a.z)),b={...a,x:a.x+(target.x-a.x)*step/d,z:a.z+(target.z-a.z)*step/d,yaw};

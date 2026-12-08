@@ -1,0 +1,14 @@
+{
+  "webp": "city-atlas.webp",
+  "ktx2": null,
+  "tiles": [
+    "facade",
+    "asphalt",
+    "sidewalk",
+    "roof",
+    "wood",
+    "brick",
+    "sand",
+    "grass"
+  ]
+}

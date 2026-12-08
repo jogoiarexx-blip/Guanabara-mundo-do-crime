@@ -1,0 +1,7 @@
+import {test} from 'node:test';import assert from 'node:assert/strict';import {SIZE,LIMIT,coast,avenue,height,naturalHeight,district,canBuild,buildingBase,tunnel,roadDistance} from '../src/world.mjs';
+test('mapa expandido: 169 setores, 1248 m por lado',()=>{assert.equal((LIMIT*2+1)**2,169);assert.equal((LIMIT*2+1)*SIZE,1248)});
+test('costa contínua e avenida em terra',()=>{for(let z=-576;z<=672;z+=4){assert.equal(coast(z)-avenue(z),39);assert(height(coast(z)+20,z)<0);assert(height(avenue(z),z)>0);assert(Math.abs(coast(z+4)-coast(z))<2)}});
+test('relevo e corte no túnel',()=>{assert(naturalHeight(-430,190)>100);assert(naturalHeight(-240,-192)>75);assert.equal(height(-240,-192),4);assert(height(-240,-162)>60)});
+test('distritos distintos',()=>{for(const [x,z,d] of [[120,100,'Centro de Guanabara'],[120,-360,'Porto Santa Cruz'],[120,360,'Barra Imperial'],[-430,190,'Serra Verde'],[-100,370,'Morro da Esperança'],[-80,0,'Vila do Samba'],[avenue(0),0,'Orla do Atlântico'],[coast(0)-8,0,'Praia do Atlântico'],[500,0,'Oceano Atlântico']])assert.equal(district(x,z),d)});
+test('lotes não invadem estradas nem litoral',()=>{assert(!canBuild(0,48,18,18));assert(!canBuild(avenue(0),40,18,18));assert(!canBuild(500,40,18,18));assert(canBuild(144,48,18,18));assert.equal(roadDistance(96,40),0)});
+test('fundações acompanham elevação',()=>{const b=buildingBase(-140,-140,9,10);assert(b.max>=b.min);assert(b.range>0);assert(b.max>=height(-140,-140));});

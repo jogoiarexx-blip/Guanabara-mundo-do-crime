@@ -1,0 +1,17 @@
+name: Testes do jogo
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Verificar sintaxe dos módulos
+        run: |
+          for f in src/*.js src/*.mjs; do node --input-type=module --check < "$f" || exit 1; done
+      - name: Executar testes
+        run: node --test tests/*.test.mjs

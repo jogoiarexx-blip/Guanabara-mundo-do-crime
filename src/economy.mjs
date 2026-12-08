@@ -1,6 +1,8 @@
+import {combatDefaults} from './combat.mjs';
 import {clear,carClear} from './gameplay.mjs';
 export const SAVE_KEY='sao-guanabara-save-v1';
 export const SITES=Object.freeze([
+ {id:'hospital',name:'Hospital Guanabara',kind:'hospital',x:202,z:106},
  {id:'market',name:'Mercado Guanabara',kind:'market',x:116,z:10},
  {id:'food',name:'Lanchonete da Orla',kind:'food',x:298,z:10},
  {id:'workshop',name:'Oficina Central',kind:'workshop',x:202,z:-86},
@@ -16,12 +18,15 @@ export const distance=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
 export const site=id=>SITES.find(s=>s.id===id);
 export const nearby=(a,r=5)=>SITES.filter(s=>distance(a,s)<=r).sort((x,y)=>distance(a,x)-distance(a,y))[0]??null;
 export const money=n=>new Intl.NumberFormat('pt-BR',{style:'currency',currency:'BRL',maximumFractionDigits:0}).format(n);
-export const initial=()=>({cash:2500,energy:100,condition:100,food:0,owned:[],vehicle:'standard',job:null,completed:0,garageStored:false,wanted:0,arrests:0});
+export const initial=()=>({cash:2500,energy:100,condition:100,food:0,owned:[],vehicle:'standard',job:null,completed:0,garageStored:false,wanted:0,arrests:0,...combatDefaults()});
 const integer=(n,lo,hi,fallback)=>Number.isInteger(n)&&n>=lo&&n<=hi?n:fallback;
-export function sanitize(raw){const d=initial();if(!raw||typeof raw!=='object')return d;d.wanted=integer(raw.wanted,0,5,0);d.arrests=integer(raw.arrests,0,1000000,0);d.cash=integer(raw.cash,0,100000000,d.cash);d.energy=integer(raw.energy,0,100,100);d.condition=integer(raw.condition,0,100,100);d.food=integer(raw.food,0,20,0);d.completed=integer(raw.completed,0,1000000,0);d.owned=Array.isArray(raw.owned)?[...new Set(raw.owned.filter(v=>['home','garage'].includes(v)))]:[];d.vehicle=Object.hasOwn(VEHICLES,raw.vehicle)?raw.vehicle:'standard';d.garageStored=raw.garageStored===true&&d.owned.includes('garage');d.job=JOBS.some(j=>j.id===raw.job?.id)&&['pickup','deliver'].includes(raw.job?.stage)?{id:raw.job.id,stage:raw.job.stage}:null;return d;}
+export function sanitize(raw){const d=initial();if(!raw||typeof raw!=='object')return d;for(const [k,max] of Object.entries({health:100,armor:100,clip:12,reserve:120,knockouts:1000000,hospitalVisits:1000000}))d[k]=integer(raw[k],k==='health'?1:0,max,d[k]);d.weapon=raw.weapon==='pistol'?'pistol':'fists';d.wanted=integer(raw.wanted,0,5,0);d.arrests=integer(raw.arrests,0,1000000,0);d.cash=integer(raw.cash,0,100000000,d.cash);d.energy=integer(raw.energy,0,100,100);d.condition=integer(raw.condition,0,100,100);d.food=integer(raw.food,0,20,0);d.completed=integer(raw.completed,0,1000000,0);d.owned=Array.isArray(raw.owned)?[...new Set(raw.owned.filter(v=>['home','garage'].includes(v)))]:[];d.vehicle=Object.hasOwn(VEHICLES,raw.vehicle)?raw.vehicle:'standard';d.garageStored=raw.garageStored===true&&d.owned.includes('garage');d.job=JOBS.some(j=>j.id===raw.job?.id)&&['pickup','deliver'].includes(raw.job?.stage)?{id:raw.job.id,stage:raw.job.stage}:null;return d;}
 const result=(ok,message)=>({ok,message});
 function spend(s,cost){if(s.cash<cost)return false;s.cash-=cost;return true;}
 export function transact(s,action,where,ctx={}){const at=site(where);if(!at||!ctx.position||distance(at,ctx.position)>5||ctx.driving)return result(false,'Aproxime-se a pé do estabelecimento.');
+ if(action==='heal'&&at.kind==='hospital'){if(s.health===100)return result(false,'Vida cheia.');if(!spend(s,120))return result(false,'Saldo insuficiente.');s.health=100;return result(true,'Tratamento concluído.');}
+ if(action==='buyArmor'&&at.kind==='hospital'){if(s.armor===100)return result(false,'Colete cheio.');if(!spend(s,250))return result(false,'Saldo insuficiente.');s.armor=100;return result(true,'Proteção restaurada.');}
+ if(action==='buyAmmo'&&at.kind==='market'){if(s.reserve>96)return result(false,'Limite de munição.');if(!spend(s,80))return result(false,'Saldo insuficiente.');s.reserve+=24;return result(true,'Munição adquirida.');}
  if(action==='buyFood'&&at.kind==='market'){if(s.food>=20)return result(false,'Mochila cheia.');if(!spend(s,25))return result(false,'Saldo insuficiente.');s.food++;return result(true,'Lanche comprado.');}
  if(action==='eat'&&at.kind==='food'){if(s.energy===100)return result(false,'Energia já está cheia.');if(!spend(s,45))return result(false,'Saldo insuficiente.');s.energy=Math.min(100,s.energy+55);return result(true,'Refeição consumida.');}
  if(action==='repair'&&at.kind==='workshop'){if(!ctx.car||ctx.carStored||distance(ctx.car,at)>18)return result(false,'Traga o veículo até a oficina.');const cost=(100-s.condition)*8;if(!cost)return result(false,'Veículo em perfeito estado.');if(!spend(s,cost))return result(false,'Saldo insuficiente.');s.condition=100;return result(true,'Veículo reparado.');}

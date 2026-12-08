@@ -11,7 +11,7 @@ export function createPolice(state,graph,env){
   if((cooldown.get(kind)??-1)>time)return false;
   cooldown.set(kind,time+(kind==='speed'?9:kind==='signal'?5:3));
   state.wanted=Math.min(5,state.wanted+amount);unseen=0;
-  message(kind==='speed'?'Excesso de velocidade':kind==='signal'?'Sinal vermelho avançado':'Direção perigosa');
+  message(kind==='speed'?'Excesso de velocidade':kind==='signal'?'Sinal vermelho avançado':kind==='shot'?'Disparo na cidade':kind==='fight'?'Briga na cidade':'Direção perigosa');
   return true;
  }
  function sight(a,b,max=70){
@@ -48,7 +48,7 @@ export function createPolice(state,graph,env){
   while(a.path.length&&dist(a,a.path[0])<3)a.path.shift();
   return a.path[0]??(canStep(a,goal,a.kind)?goal:null);
  }
- function advance(a,focus,external,dt){
+ function advance(a,focus,external,dt){if(a.disabled){a.speed=0;return;}if(a.combatPaused){a.speed=0;return;}
   a.replan-=dt;
   if(!state.wanted){
    if(!a.target||dist(a,a.target)<4){
@@ -89,15 +89,15 @@ export function createPolice(state,graph,env){
   }
   if(spawnClock>=2){spawnClock=0;for(const [kind,count] of [['car',carGoal],['officer',footGoal]])if(units.filter(a=>a.kind===kind).length<count)spawn(focus,kind,external);}
   if(wanted){
-   const observed=units.some(a=>sight(a,focus));
+   const observed=units.some(a=>!a.disabled&&sight(a,focus));
    if(observed||!lastSeen){lastSeen={x:focus.x,z:focus.z};unseen=0;}else unseen+=.1;
    if(unseen>=16+wanted*5){state.wanted--;unseen=0;message(state.wanted?'Busca enfraquecida':'Você despistou a polícia');if(!state.wanted)lastSeen=null;}
   }else{unseen=0;lastSeen=null;}
   for(const a of units)advance(a,focus,external,.1);
-  if(state.wanted&&speed<1.5&&units.some(a=>dist(a,focus)<(a.kind==='car'?5.5:2.6)&&sight(a,focus,6))){arrestClock+=.1;}else arrestClock=0;
+  if(state.wanted&&speed<1.5&&units.some(a=>!a.disabled&&dist(a,focus)<(a.kind==='car'?5.5:2.6)&&sight(a,focus,6))){arrestClock+=.1;}else arrestClock=0;
   if(arrestClock>=2.5){
    const fine=Math.min(state.cash,250+state.wanted*150);state.cash-=fine;state.wanted=0;state.arrests=(state.arrests??0)+1;units.length=0;arrestClock=0;unseen=0;lastSeen=null;speedClock=0;spawnClock=0;lastPlayer=null;cooldown.clear();message('Detido · multa de R$ '+fine);return {fine,station};
   }return null;
  }
- return {units,station,report,get status(){return time<noticeUntil?notice:state.wanted?(arrestClock>0?'Detenção em andamento':unseen>0?'Polícia procurando':'Em perseguição'):'Patrulhamento normal';},get search(){return unseen;},blocks(body,r,old=body){return units.some(a=>!separated({...body,radius:r},a)&&dist(body,a)<dist(old,a)-.0001);},tick(dt,focus,driving,speed,external=[],profile=1){acc+=Math.max(0,Math.min(.2,dt));while(acc+.0000001>=.1){acc-=.1;const result=fixed(focus,driving,Math.abs(speed),external,profile);if(result)return result;}return null;}};
+ return {units,station,report,reset(){units.length=0;unseen=0;lastSeen=null;arrestClock=0;speedClock=0;lastPlayer=null;cooldown.clear();notice='';noticeUntil=0;spawnClock=0;},get status(){return time<noticeUntil?notice:state.wanted?(arrestClock>0?'Detenção em andamento':unseen>0?'Polícia procurando':'Em perseguição'):'Patrulhamento normal';},get search(){return unseen;},blocks(body,r,old=body){return units.some(a=>!separated({...body,radius:r},a)&&dist(body,a)<dist(old,a)-.0001);},tick(dt,focus,driving,speed,external=[],profile=1){acc+=Math.max(0,Math.min(.2,dt));while(acc+.0000001>=.1){acc-=.1;const result=fixed(focus,driving,Math.abs(speed),external,profile);if(result)return result;}return null;}};
 }

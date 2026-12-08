@@ -1,0 +1,14 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {combatDefaults,damagePlayer,recoverPlayer,createCombat} from '../src/combat.mjs';
+const make=()=>({...combatDefaults(),cash:2500,energy:80,wanted:0});
+const fixture=(clear=()=>true)=>{const s=make(),reports=[];return {s,reports,c:createCombat(s,{clear,report:(...v)=>reports.push(v)})};};
+test("colete absorve dano e vida respeita limites",()=>{const s=make();s.armor=10;assert.equal(damagePlayer(s,17),7);assert.equal(s.health,93);assert.equal(s.armor,0);damagePlayer(s,1000);assert.equal(s.health,0);});
+test("hospital cobra uma única vez e não cria dívida",()=>{const s=make();s.cash=20;s.health=0;assert.equal(recoverPlayer(s),20);assert.equal(s.cash,0);assert.equal(s.health,100);assert.equal(recoverPlayer(s),null);assert.equal(s.hospitalVisits,1);});
+test("ataque corporal e intervalo",()=>{const {s,c,reports}=fixture();const a={x:0,z:-1};assert.equal(c.attack({x:0,z:0},0,[a]),true);assert.equal(a.combatHealth,66);assert.equal(c.attack({x:0,z:0},0,[a]),false);assert.equal(reports.length,1);assert.equal(s.clip,12);});
+test("disparo arcade consome munição e recarga conserva total",()=>{const {s,c}=fixture();c.equip("pistol");c.attack({x:0,z:0},0,[]);assert.equal(s.clip,11);assert.equal(c.reload(),true);for(let i=0;i<12;i++)c.tick(.1,{x:0,z:0},false,[],[]);assert.equal(s.clip,12);assert.equal(s.reserve,35);});
+test("obstáculo bloqueia interação de combate",()=>{const {c}=fixture(()=>false);const a={x:0,z:-8};c.equip("pistol");assert.equal(c.target({x:0,z:0},0,[a]),null);});
+test("ataque impedido em menus e veículos",()=>{const {s,c}=fixture();c.equip("pistol");assert.equal(c.attack({x:0,z:0},0,[],true),false);assert.equal(s.clip,12);});
+test("incapacitação temporária e recuperação",()=>{const {s,c}=fixture();const a={x:0,z:-1,combatHealth:20};c.attack({x:0,z:0},0,[a]);assert.equal(a.disabled,true);assert.equal(s.knockouts,1);for(let i=0;i<82;i++)c.tick(.1,{x:0,z:0},false,[],[a]);assert.equal(a.disabled,false);assert.equal(a.combatHealth,100);});
+test("polícia causa dano apenas com nível e proximidade",()=>{const {s,c}=fixture();const a={kind:"officer",x:0,z:2};for(let i=0;i<20;i++)c.tick(.1,{x:0,z:0},false,[a],[]);assert.equal(s.health,100);s.wanted=2;for(let i=0;i<13;i++)c.tick(.1,{x:0,z:0},false,[a],[]);assert.equal(s.health,91);});
+test("sem munição não dispara",()=>{const {s,c}=fixture();s.clip=0;c.equip("pistol");assert.equal(c.attack({x:0,z:0},0,[]),false);assert.equal(s.clip,0);});

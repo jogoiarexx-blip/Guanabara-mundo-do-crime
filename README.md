@@ -1,4 +1,4 @@
-# Guanabara — Mundo do Crime | V0.7
+# Guanabara — Mundo do Crime | V0.8
 Protótipo independente de cidade 3D inspirado no Rio de Janeiro, Three.js r180. Mapa fictício de 1.248 × 1.248 m (1,557504 km² incluindo o oceano), 169 setores de 96 m, até 25 ativos. A V0.3 substitui o terreno plano e a malha urbana repetitiva da V0.2. Agora possui exploração a pé e direção de um veículo procedural, ainda não é um jogo completo.
 
 ## Executar
@@ -53,3 +53,9 @@ V0.7: polícia, sistema de procurado, perseguições e consequências. KTX2 real
 - Busca pela última posição avistada, reforços limitados a 3/5/7 agentes por perfil gráfico, redução gradual de estrelas sem avistamento, detenção quando parado próximo de um agente, multa limitada ao saldo e retorno à Delegacia Central. O carro permanece no local; o trabalho atual é preservado. Comércio indisponível durante a perseguição.
 - IA em passos fixos de 100 ms, reaproveitamento do grafo viário, colisões simplificadas e teste de terreno, reaproveitamento de modelos policiais, sem sombras individuais; marcadores de polícia e delegacia no minimapa. As viaturas podem bloquear em ruas estreitas, não têm física realista nem sirene sonora. Não há helicóptero ou combate nesta versão.
 - Testes: `node --test tests/*.test.mjs`. Novos casos de regras policiais em `tests/police.test.mjs`. O WebGL e a performance na GTX 1050 precisam de teste no navegador. Histórico acima conserva limitações das versões antigas.
+
+
+## V0.8 — Combate arcade
+- Vida e colete persistidos no save compatível; punhos (1), pistola fictícia (2), ataque (C ou clique após captura do mouse), mira horizontal (botão direito), recarga (R). Ataque somente a pé e fora de menus. Munição no mercado, tratamento e colete no Hospital Guanabara (GPS).
+- Acertos abstratos em NPCs com verificação de obstáculos, incapacitação temporária sem gore, reação policial e dano por pressão policial/impactos. Atendimento automático ao perder vida; taxa limitada ao saldo e trabalho/propriedades preservados. Modelos procedurais, pose de ataque e feedback visual; sem áudio, mira vertical, sistema balístico ou combate veicular.
+- Sem projéteis físicos, partículas ou modelos novos pesados; reutilização das geometrias e simulação de NPCs existente. Testes adicionais em tests/combat.test.mjs. WebGL e benchmark real ainda não validados.

@@ -19,6 +19,6 @@ export function policeView(scene){
   }scene.add(g);return {g,lights,kind};
  }
  return {sync(units,wanted,now){const ids=new Set(units.map(a=>a.id));for(const [id,v] of pool)if(!ids.has(id)){v.g.visible=false;free[v.kind].push(v);pool.delete(id);}
- for(const a of units){let v=pool.get(a.id);if(!v){v=free[a.kind].pop()??make(a.kind);pool.set(a.id,v);}v.g.visible=true;v.g.position.set(a.x,ground(a.x,a.z),a.z);v.g.rotation.set(a.disabled?Math.PI/2:0,-a.yaw,0);v.lights.forEach((m,i)=>m.visible=wanted>0?Math.floor(now/180)%2===i:false);}
+ for(const a of units){let v=pool.get(a.id);if(!v){v=free[a.kind].pop()??make(a.kind);pool.set(a.id,v);}v.g.visible=true;v.g.position.set(a.x,ground(a.x,a.z),a.z);v.g.rotation.set(a.disabled?Math.PI/2:0,-a.yaw,0);if(a.disabled)v.g.position.y+=.18;v.lights.forEach((m,i)=>m.visible=wanted>0?Math.floor(now/180)%2===i:false);}
  }};
 }

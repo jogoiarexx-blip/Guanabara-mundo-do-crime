@@ -9,7 +9,11 @@ export function ribbon(batch,points,width,mat,ox,oz,lift=.13,repeat=8){if(points
 export function segments(points,predicate){const out=[];let a=[];for(const p of points){if(predicate(...p))a.push(p);else{if(a.length>1)out.push(a);a=[];}}if(a.length>1)out.push(a);return out;}
 export function roads(batch,ix,iz,m,lod){const ox=ix*SIZE,oz=iz*SIZE;const sample=f=>Array.from({length:25},(_,i)=>f(i*4));const draw=(points,width,mat,lift)=>segments(points,(x,z)=>isLand(x,z,39)).forEach(a=>ribbon(batch,a,width,mat,ox,oz,lift));
  // Road centers along sector boundaries; one owner per road avoids duplicate meshes.
- const horizontal=sample(t=>[ox+t,oz]);const vertical=sample(t=>[ox,oz+t]);const wide=iz===0||iz===-2?13:9;draw(horizontal,wide,m.road,.24);draw(vertical,9,m.road,.20);for(const s of [-1,1]){draw(sample(t=>[ox+t,oz+s*(wide/2+1.5)]).slice(3,-3),3,m.walk,.29);draw(sample(t=>[ox+s*6,oz+t]).slice(3,-3),3,m.walk,.28);if(lod<2){for(let t=8;t<90;t+=12){draw([[ox+t,oz],[ox+t+4,oz]],.15,m.mark,.32);draw([[ox,oz+t],[ox,oz+t+4]],.13,m.mark,.31);}}}
+ const horizontal=sample(t=>[ox+t,oz]);const vertical=sample(t=>[ox,oz+t]);const boulevard=iz===0||iz===-2||iz%5===2;const wide=boulevard?13:ix<0?7:9;draw(horizontal,wide,m.road,.24);draw(vertical,9,m.road,.20);for(const s of [-1,1]){draw(sample(t=>[ox+t,oz+s*(wide/2+1.5)]).slice(3,-3),3,m.walk,.29);draw(sample(t=>[ox+s*6,oz+t]).slice(3,-3),3,m.walk,.28);if(lod<2&&s===1){if(boulevard)for(let dz=-4;dz<=4;dz+=2)draw([[ox+8,oz+dz],[ox+10,oz+dz]],.85,m.white,.34);for(let t=8;t<90;t+=12){draw([[ox+t,oz],[ox+t+4,oz]],.15,m.mark,.32);draw([[ox,oz+t],[ox,oz+t+4]],.13,m.mark,.31);}}}
+ // Narrow paved footpaths connect hillside lots to the street between rows of houses.
+ if(naturalHeight(ox+48,oz+48)>14 && lod<2){
+   for(const offset of [34,62])draw(sample(t=>[ox+t,oz+offset+2*Math.sin(Math.PI*t/SIZE)]).slice(2,-1),1.8,m.walk,.33);
+ }
  // Each coastal segment is owned by the cell containing its midpoint. Geometry may cross its edge by a few metres.
  if(Math.floor(avenue(oz+48)/SIZE)===ix){const pts=sample(t=>[avenue(oz+t),oz+t]);ribbon(batch,pts,16,m.road,ox,oz,.26);ribbon(batch,sample(t=>[avenue(oz+t)+13,oz+t]),8,m.wave,ox,oz,.33,8);ribbon(batch,sample(t=>[avenue(oz+t)-10,oz+t]),3,m.walk,ox,oz,.30);if(lod<2)for(let t=4;t<90;t+=12)ribbon(batch,[[avenue(oz+t),oz+t],[avenue(oz+t+5),oz+t+5]],.18,m.mark,ox,oz,.34);}
 }

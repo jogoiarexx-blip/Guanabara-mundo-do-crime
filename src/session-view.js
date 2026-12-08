@@ -13,10 +13,10 @@ export function createSessionMenu(settings,storage,callbacks){
  start.disabled=false;start.textContent=callbacks.hasSave?'Continuar jogo':'Iniciar jogo';status.textContent='Pronto para jogar.';sync();
  return {get paused(){return paused},get started(){return started},pause,resume,sync};
 }
-export function createAtmosphere(renderer,scene,sun,hemi,settings,state){
+export function createAtmosphere(renderer,scene,sun,hemi,settings,state,cityMaterials){
  const night=new T.Color(0x14233f),day=new T.Color(0x9bc7da),twilight=new T.Color(0xe1a17b),storm=new T.Color(0x657b88),sky=new T.Color(),lamp=new T.Color(0xfff2df),warm=new T.Color(0xffc388),rain=document.querySelector('#rainFX'),clock=document.querySelector('#worldClock');
  let elapsed=1,lastRain=-1;
- return {tick(dt,force=false){state.worldHour=advanceHour(state.worldHour,dt);elapsed+=dt;if(!force&&elapsed<.25)return;elapsed=0;const a=atmosphere(state.worldHour,settings.weather);sky.copy(night).lerp(day,a.sun).lerp(twilight,a.dusk*.36).lerp(storm,a.rain*.72);renderer.setClearColor(sky);scene.fog.color.copy(sky);scene.fog.near=a.fogNear;scene.fog.far=a.fogFar;hemi.intensity=a.hemi;sun.intensity=a.sunIntensity;sun.color.copy(lamp).lerp(warm,a.dusk*.7);clock.textContent=formatHour(state.worldHour)+' · '+(a.rain>.4?'Chuva':a.sun<.25?'Noite':'Tempo aberto');const opacity=settings.reducedEffects?0:Math.round(a.rain*45)/100;if(opacity!==lastRain){rain.style.opacity=String(opacity);rain.classList.toggle('active',opacity>0);lastRain=opacity;}}};
+ return {tick(dt,force=false){state.worldHour=advanceHour(state.worldHour,dt);elapsed+=dt;if(!force&&elapsed<.25)return;elapsed=0;const a=atmosphere(state.worldHour,settings.weather);const darkness=(1-a.sun)**2;cityMaterials.lamp.emissiveIntensity=1.8*darkness;cityMaterials.glow.opacity=darkness;cityMaterials.glow.visible=darkness>.025;sky.copy(night).lerp(day,a.sun).lerp(twilight,a.dusk*.36).lerp(storm,a.rain*.72);renderer.setClearColor(sky);scene.fog.color.copy(sky);scene.fog.near=a.fogNear;scene.fog.far=a.fogFar;hemi.intensity=a.hemi;sun.intensity=a.sunIntensity;sun.color.copy(lamp).lerp(warm,a.dusk*.7);clock.textContent=formatHour(state.worldHour)+' · '+(a.rain>.4?'Chuva':a.sun<.25?'Noite':'Tempo aberto');const opacity=settings.reducedEffects?0:Math.round(a.rain*45)/100;if(opacity!==lastRain){rain.style.opacity=String(opacity);rain.classList.toggle('active',opacity>0);lastRain=opacity;}}};
 }
 export function createAudio(){
  let ctx=null,master=null,engine=null,engineGain=null,amb=null,ambGain=null,last=0;

@@ -1,11 +1,12 @@
 import {SIZE,LIMIT,clamp,height,naturalHeight,coast,avenue,isLand,canBuild,buildingBase,district,tunnel} from './world.mjs';
+import {landmarkAt,fixtures} from './urban.mjs';
 export const MIN=-LIMIT*SIZE+1,MAX=(LIMIT+1)*SIZE-1;
 export const ground=(x,z)=>height(x,z)+.29;
-export function buildingLot(ix,iz,xx,zz){const x=ix*SIZE+xx,z=iz*SIZE+zz,zone=district(x,z),hill=naturalHeight(x,z)>14,w=hill?9:zone==='Porto Santa Cruz'?21:18,d=hill?10:zone==='Porto Santa Cruz'?20:18,base=buildingBase(x,z,w,d);return {x,z,zone,hill,w,d,base,valid:!(ix===1&&iz===0&&xx===20&&zz===20)&&canBuild(x,z,w,d)&&base.range<=(hill?10:3)};}
+export function buildingLot(ix,iz,xx,zz){const x=ix*SIZE+xx,z=iz*SIZE+zz,zone=district(x,z),hill=naturalHeight(x,z)>14,w=hill?9:zone==='Porto Santa Cruz'?21:18,d=hill?10:zone==='Porto Santa Cruz'?20:18,base=buildingBase(x,z,w,d);return {x,z,zone,hill,w,d,base,valid:!(xx===48&&zz===48&&landmarkAt(ix,iz))&&!(ix===1&&iz===0&&xx===20&&zz===20)&&canBuild(x,z,w,d)&&base.range<=(hill?10:3)};}
 const rect=(x,z,w,d)=>({x,z,w,d});
 const cache=new Map();
-export function obstacles(ix,iz){const key=`${ix},${iz}`;if(cache.has(key))return cache.get(key);const a=[];for(let xx=20;xx<90;xx+=28)for(let zz=20;zz<90;zz+=28){const b=buildingLot(ix,iz,xx,zz);if(b.valid)a.push(rect(b.x,b.z,b.w+.5,b.d+.5));}
- if(ix===1&&iz===0){a.push(rect(108,20,.4,16),rect(124,20,.4,16),rect(116,28,16,.4));for(let j=-5;j<=5;j+=5)a.push(rect(112,20+j,2,1),rect(119,20+j,2,2));}
+export function obstacles(ix,iz){const key=`${ix},${iz}`;if(cache.has(key))return cache.get(key);const a=fixtures(ix,iz);for(let xx=20;xx<90;xx+=28)for(let zz=20;zz<90;zz+=28){const b=buildingLot(ix,iz,xx,zz);if(b.valid)a.push(rect(b.x,b.z,b.w+.5,b.d+.5));}
+ if(ix===1&&iz===0){a.push(rect(108,20,.4,16),rect(124,20,.4,16),rect(116,28,16,.4),rect(108.6,20,1,10),rect(123.4,20,1,10));for(let j=-5;j<=5;j+=5)a.push(rect(112,20+j,2,1),rect(119,20+j,2,2));}
  if(iz===-2)for(let x=Math.max(ix*SIZE+4,tunnel.x0+4);x<Math.min((ix+1)*SIZE,tunnel.x1);x+=8)if(naturalHeight(x,tunnel.z)>=height(x,tunnel.z)+9)for(const s of [-1,1])a.push(rect(x,tunnel.z+s*7.7,8,.6));
  if(district(ix*SIZE+48,iz*SIZE+48)==='Porto Santa Cruz')for(let j=0;j<3;j++)a.push(rect(ix*SIZE+40,iz*SIZE+76+j*4,12,2.4));cache.set(key,a);return a;}
 export function overlaps(x,z,r,b){const dx=Math.max(Math.abs(x-b.x)-b.w/2,0),dz=Math.max(Math.abs(z-b.z)-b.d/2,0);return dx*dx+dz*dz<r*r;}

@@ -1,4 +1,4 @@
-export const SIZE=96, LIMIT=6;
+export const SIZE=96, LIMIT=8;
 export const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 export const smooth=(a,b,v)=>{const t=clamp((v-a)/(b-a),0,1);return t*t*(3-2*t)};
 export const coast=z=>365+23*Math.sin(z/148)+10*Math.sin(z/59);

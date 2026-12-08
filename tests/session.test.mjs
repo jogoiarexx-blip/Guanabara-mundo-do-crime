@@ -1,0 +1,11 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {settingsDefaults,sanitizeSettings,loadSettings,saveSettings,normalizeHour,advanceHour,atmosphere,formatHour} from '../src/session.mjs';
+test("configurações antigas e inválidas",()=>{assert.deepEqual(sanitizeSettings(null),settingsDefaults());const s=sanitizeSettings({quality:99,density:-4,volume:3,sensitivity:.01,weather:"bad"});assert.equal(s.quality,0);assert.equal(s.density,-1);assert.equal(s.volume,1);assert.equal(s.sensitivity,.4);assert.equal(s.weather,"auto");});
+test("configuração persistente",()=>{const m=new Map(),st={getItem:k=>m.get(k),setItem:(k,v)=>m.set(k,v)};const s={...settingsDefaults(),quality:1,volume:0,diagnostics:true};assert.ok(saveSettings(st,s));assert.deepEqual(loadSettings(st),s);});
+test("storage bloqueado",()=>{const st={getItem(){throw Error()},setItem(){throw Error()}};assert.deepEqual(loadSettings(st),settingsDefaults());assert.equal(saveSettings(st,settingsDefaults()),false);});
+test("ciclo de 24 horas",()=>{assert.equal(normalizeHour(24),0);assert.equal(normalizeHour(-1),23);assert.equal(normalizeHour(NaN),9);assert.ok(advanceHour(23.999,.1)<.01);});
+test("pausa mantém relógio",()=>{assert.equal(advanceHour(9,0),9);assert.equal(advanceHour(9,-1),9);});
+test("dia e noite distintos",()=>{assert.ok(atmosphere(12,"clear").sunIntensity>atmosphere(0,"clear").sunIntensity);});
+test("clima altera distância e luz",()=>{const a=atmosphere(12,"clear"),b=atmosphere(12,"rain");assert.ok(b.fogFar<a.fogFar);assert.ok(b.sunIntensity<a.sunIntensity);assert.equal(b.rain,1);});
+test("formatação relógio",()=>{assert.equal(formatHour(9.5),"09:30");assert.equal(formatHour(24),"00:00");});

@@ -1,4 +1,4 @@
-# Guanabara — Mundo do Crime | V0.8
+# Guanabara — Mundo do Crime | V0.9
 Protótipo independente de cidade 3D inspirado no Rio de Janeiro, Three.js r180. Mapa fictício de 1.248 × 1.248 m (1,557504 km² incluindo o oceano), 169 setores de 96 m, até 25 ativos. A V0.3 substitui o terreno plano e a malha urbana repetitiva da V0.2. Agora possui exploração a pé e direção de um veículo procedural, ainda não é um jogo completo.
 
 ## Executar
@@ -59,3 +59,7 @@ V0.7: polícia, sistema de procurado, perseguições e consequências. KTX2 real
 - Vida e colete persistidos no save compatível; punhos (1), pistola fictícia (2), ataque (C ou clique após captura do mouse), mira horizontal (botão direito), recarga (R). Ataque somente a pé e fora de menus. Munição no mercado, tratamento e colete no Hospital Guanabara (GPS).
 - Acertos abstratos em NPCs com verificação de obstáculos, incapacitação temporária sem gore, reação policial e dano por pressão policial/impactos. Atendimento automático ao perder vida; taxa limitada ao saldo e trabalho/propriedades preservados. Modelos procedurais, pose de ataque e feedback visual; sem áudio, mira vertical, sistema balístico ou combate veicular.
 - Sem projéteis físicos, partículas ou modelos novos pesados; reutilização das geometrias e simulação de NPCs existente. Testes adicionais em tests/combat.test.mjs. WebGL e benchmark real ainda não validados.
+
+
+## V0.9 — Campanha
+Rafael “Rafa” Nascimento investiga o desaparecimento de seu irmão em cinco capítulos lineares com diálogos por texto, condução, perseguição policial, GPS, reputação e recompensas. Dois extras repetíveis: táxi e circuito cronometrado. J abre o diário e M confirma conversas/paradas. Detenção e hospital reiniciam a missão ativa, mantendo as anteriores. Save compatível. Sem cutscenes animadas, NPCs exclusivos, vozes ou adversários de corrida. Testes de lógica: tests/missions.test.mjs. Validação WebGL pendente.

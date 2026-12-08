@@ -21,7 +21,7 @@ export class City{
  if(iz===-2){for(let x=Math.max(ox+4,tunnel.x0+4);x<Math.min(ox+96,tunnel.x1);x+=8){const z=tunnel.z,y=height(x,z);if(naturalHeight(x,z)<y+9)continue;const roof=y+6.5,top=naturalHeight(x,z);solid('forest',x,(roof+top)/2,z,8,top-roof,17);for(const side of [-1,1])solid('tunnel',x,y+3.25,z+side*7.7,8,6.5,.6);if(lod===0)solid('white',x,roof-.12,z,2,.12,.45);}}
  // Port props, one lot per sector. Keep clear of road grid.
  if(district(ox+48,oz+48)==='Porto Santa Cruz')for(let j=0;j<3;j++)solid(j%2?'containerBlue':'containerRed',ox+40, height(ox+40,oz+76+j*4)+1.3,oz+76+j*4,12,2.6,2.4);
- const tx=ox+9,tz=oz+9;if(isLand(tx,tz,70)&&naturalHeight(tx,tz)<15){const y=height(tx,tz);put(pole,'metal',tx,y+2.1,tz,.16,4.2,.16);put('box','metal',tx,y+4,tz,.52,1.25,.5);for(const [k,m] of ['red','yellow','green'].entries())put('box',m,tx,y+4.4-k*.4,tz-.27,.29,.26,.05);}
+
  b.flush();return b;
  }
  update(x,z,force=false){const cell=`${Math.floor(x/SIZE)},${Math.floor(z/SIZE)}`;if(!force&&this.lastPlan?.cell===cell&&Math.hypot(x-this.lastPlan.x,z-this.lastPlan.z)<4)return;this.lastPlan={x,z,cell};const {wanted,jobs}=planSectors(x,z,this.sectors,this.lodEnabled);this.jobs=jobs;for(const [k,b] of this.sectors)if(!wanted.has(k)){this.scene.remove(b.group);b.dispose();this.sectors.delete(k);this.revision++;}}
